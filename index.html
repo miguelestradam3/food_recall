@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Food Recall Explorer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <h1>Food Recall Explorer</h1>
+      <p class="subtitle">Current U.S. food recalls from FDA & USDA</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Controls -->
+    <section class="controls">
+      <div class="search-box">
+        <input 
+          type="text" 
+          id="searchInput" 
+          placeholder="Search by product, brand, company or hazard..."
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="filters">
+        <select id="classFilter">
+          <option value="">All Classes</option>
+          <option value="1">Class I (Highest Risk)</option>
+          <option value="2">Class II</option>
+          <option value="3">Class III</option>
+        </select>
+
+        <select id="agencyFilter">
+          <option value="">All Agencies</option>
+          <option value="FDA">FDA</option>
+          <option value="USDA">USDA</option>
+        </select>
+
+        <button id="clearFilters" class="btn-secondary">Clear Filters</button>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <div id="stats" class="stats hidden">
+      Showing <strong id="visibleCount">0</strong> of <strong id="totalCount">0</strong> recalls
+    </div>
+
+    <!-- Loading -->
+    <div id="loading" class="loading">
+      <div class="spinner"></div>
+      <p>Loading current food recalls...</p>
+    </div>
+
+    <!-- Error -->
+    <div id="error" class="error hidden">
+      <p>Failed to load recalls. Please try again later.</p>
+      <button id="retryBtn" class="btn-primary">Retry</button>
+    </div>
+
+    <!-- Results -->
+    <div id="results" class="results"></div>
+
+    <!-- Empty state -->
+    <div id="empty" class="empty hidden">
+      <p>No recalls match your search or filters.</p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>
+        Data from <a href="https://dailyfoodrecalls.com" target="_blank" rel="noopener">Daily Food Recalls</a>, 
+        licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.
+      </p>
+      <p class="disclaimer">
+        This is an independent tool and is not affiliated with the FDA or USDA. 
+        Always verify information against the official notice.
+      </p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
