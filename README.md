@@ -7,6 +7,8 @@ A small, responsive web app for exploring current U.S. food recall notices from 
 - Search by product, brand, company, hazard, reason, or allergen.
 - Filter by recall class or agency.
 - Browse results 10 recalls at a time with pagination.
+- Share a search, selected filters, and the current page through the URL.
+- Copy a personalized link for an individual recall from its card; opening it jumps to and highlights that recall.
 - Expand a recall card to see additional details, including allergens, lot codes, and recommended actions when provided.
 - Open the linked official notice for more information.
 - Responsive layout with loading, error, and no-results states.
@@ -20,6 +22,8 @@ python -m http.server 8000
 ```
 
 Then open [http://localhost:8000](http://localhost:8000) in a browser. The app requests its recall data from the remote API, so an internet connection is required.
+
+The URL updates as you search, filter, or change pages. Share or bookmark the URL to reopen the same view. Search, class, agency, and page are stored in the `q`, `class`, `agency`, and `page` query parameters. Each recall card also has a **Copy recall link** button; its link uses the `recall` query parameter with that entry’s API ID, for example `?recall=usda-028-2026`.
 
 ## Data and attribution
 

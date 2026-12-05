@@ -3,7 +3,8 @@ const PAGE_SIZE = 10;
 
 let allRecalls = [];
 let filteredRecalls = [];
-let currentPage = 1;
+const initialUrlState = getUrlState();
+let currentPage = initialUrlState.page;
 
 const elements = {
   loading: document.getElementById("loading"),
@@ -24,6 +25,10 @@ const elements = {
   retryBtn: document.getElementById("retryBtn"),
 };
 
+elements.searchInput.value = initialUrlState.query;
+elements.classFilter.value = initialUrlState.classValue;
+elements.agencyFilter.value = initialUrlState.agencyValue;
+
 async function fetchRecalls() {
   showLoading();
   try {
@@ -32,14 +37,17 @@ async function fetchRecalls() {
     const data = await res.json();
     allRecalls = data.recalls || [];
     elements.totalCount.textContent = allRecalls.length;
-    applyFilters();
+    applyFilters({ resetPage: false, updateHistory: false });
+    const recallId = new URLSearchParams(window.location.search).get("recall");
+    const foundRecallId = openRecallFromUrl();
+    syncUrl(true, foundRecallId ? recallId : "");
   } catch (err) {
     console.error(err);
     showError();
   }
 }
 
-function applyFilters() {
+function applyFilters({ resetPage = true, replaceHistory = true, updateHistory = true } = {}) {
   const query = elements.searchInput.value.trim().toLowerCase();
   const classValue = elements.classFilter.value;
   const agencyValue = elements.agencyFilter.value;
@@ -71,8 +79,9 @@ function applyFilters() {
     return true;
   });
 
-  currentPage = 1;
+  if (resetPage) currentPage = 1;
   renderResults();
+  if (updateHistory) syncUrl(replaceHistory);
 }
 
 function renderResults() {
@@ -115,6 +124,31 @@ function renderResults() {
         : "Show more";
     });
   });
+
+  document.querySelectorAll("[data-copy-recall]").forEach((btn) => {
+    btn.addEventListener("click", () => copyRecallLink(btn));
+  });
+}
+
+function openRecallFromUrl() {
+  const recallId = new URLSearchParams(window.location.search).get("recall");
+  if (!recallId) return false;
+
+  const recallIndex = filteredRecalls.findIndex(
+    (recall) => String(recall.id) === recallId
+  );
+  if (recallIndex < 0) return false;
+
+  currentPage = Math.floor(recallIndex / PAGE_SIZE) + 1;
+  renderResults();
+  const card = Array.from(elements.results.querySelectorAll("[data-id]")).find(
+    (item) => item.dataset.id === recallId
+  );
+  if (card) {
+    card.classList.add("linked-recall");
+    card.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  return true;
 }
 
 function renderPagination(pageCount) {
@@ -144,10 +178,96 @@ function renderPagination(pageCount) {
     button.addEventListener("click", () => {
       currentPage = Number(button.dataset.page);
       renderResults();
+      syncUrl(false);
       elements.pagination.focus();
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
   });
+}
+
+function getUrlState() {
+  const params = new URLSearchParams(window.location.search);
+  const requestedClass = params.get("class") || "";
+  const requestedAgency = params.get("agency") || "";
+  const requestedPage = Number.parseInt(params.get("page"), 10);
+
+  return {
+    query: params.get("q") || "",
+    classValue: ["1", "2", "3"].includes(requestedClass) ? requestedClass : "",
+    agencyValue: ["FDA", "USDA"].includes(requestedAgency) ? requestedAgency : "",
+    page: Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1,
+  };
+}
+
+function syncUrl(replace = true, recallId = "") {
+  const url = new URL(window.location.href);
+  const query = elements.searchInput.value.trim();
+  const classValue = elements.classFilter.value;
+  const agencyValue = elements.agencyFilter.value;
+
+  if (query) url.searchParams.set("q", query);
+  else url.searchParams.delete("q");
+  if (classValue) url.searchParams.set("class", classValue);
+  else url.searchParams.delete("class");
+  if (agencyValue) url.searchParams.set("agency", agencyValue);
+  else url.searchParams.delete("agency");
+  if (currentPage > 1) url.searchParams.set("page", currentPage);
+  else url.searchParams.delete("page");
+  if (recallId) url.searchParams.set("recall", recallId);
+  else url.searchParams.delete("recall");
+
+  const method = replace ? "replaceState" : "pushState";
+  window.history[method]({}, "", url);
+}
+
+function restoreFromUrl() {
+  const state = getUrlState();
+  elements.searchInput.value = state.query;
+  elements.classFilter.value = state.classValue;
+  elements.agencyFilter.value = state.agencyValue;
+  currentPage = state.page;
+  applyFilters({ resetPage: false, replaceHistory: true, updateHistory: false });
+  openRecallFromUrl();
+}
+
+async function copyRecallLink(button) {
+  const url = new URL(window.location.href);
+  url.searchParams.delete("q");
+  url.searchParams.delete("class");
+  url.searchParams.delete("agency");
+  url.searchParams.delete("page");
+  url.searchParams.set("recall", button.dataset.copyRecall);
+
+  try {
+    await navigator.clipboard.writeText(url.href);
+  } catch (err) {
+    const input = document.createElement("textarea");
+    input.value = url.href;
+    input.setAttribute("readonly", "");
+    input.style.position = "fixed";
+    input.style.opacity = "0";
+    document.body.append(input);
+    input.select();
+    let copied = false;
+    try {
+      copied = document.execCommand("copy");
+    } catch (copyError) {
+      copied = false;
+    }
+    input.remove();
+    if (!copied) {
+      window.prompt("Copy this recall link:", url.href);
+      return;
+    }
+  }
+
+  const originalLabel = button.textContent;
+  button.textContent = "Link copied";
+  button.classList.add("link-copied");
+  window.setTimeout(() => {
+    button.textContent = originalLabel;
+    button.classList.remove("link-copied");
+  }, 2200);
 }
 
 function createPageItem(label, page, disabled, active = false) {
@@ -178,7 +298,7 @@ function createCard(recall) {
       : "None listed";
 
   return `
-    <article class="card" data-id="${recall.id}">
+    <article class="card" data-id="${escapeHtml(recall.id)}">
       <div class="card-header">
         <h2 class="card-title">${escapeHtml(recall.product || "Untitled product")}</h2>
         <div class="badges">
@@ -220,6 +340,11 @@ function createCard(recall) {
       <div class="card-actions">
         <button data-expand type="button">Show more</button>
         ${
+          recall.id !== undefined && recall.id !== null
+            ? `<button data-copy-recall="${escapeHtml(recall.id)}" type="button">Copy recall link</button>`
+            : ""
+        }
+        ${
           recall.officialUrl
             ? `<a href="${escapeHtml(
                 recall.officialUrl
@@ -232,7 +357,7 @@ function createCard(recall) {
 }
 
 function escapeHtml(text) {
-  if (!text) return "";
+  if (text === undefined || text === null) return "";
   const div = document.createElement("div");
   div.textContent = text;
   return div.innerHTML;
@@ -257,18 +382,19 @@ function showError() {
 }
 
 // Event listeners
-elements.searchInput.addEventListener("input", debounce(applyFilters, 250));
-elements.classFilter.addEventListener("change", applyFilters);
-elements.agencyFilter.addEventListener("change", applyFilters);
+elements.searchInput.addEventListener("input", debounce(() => applyFilters(), 250));
+elements.classFilter.addEventListener("change", () => applyFilters({ replaceHistory: false }));
+elements.agencyFilter.addEventListener("change", () => applyFilters({ replaceHistory: false }));
 
 elements.clearFilters.addEventListener("click", () => {
   elements.searchInput.value = "";
   elements.classFilter.value = "";
   elements.agencyFilter.value = "";
-  applyFilters();
+  applyFilters({ replaceHistory: false });
 });
 
 elements.retryBtn.addEventListener("click", fetchRecalls);
+window.addEventListener("popstate", restoreFromUrl);
 
 function debounce(fn, delay) {
   let timer;
