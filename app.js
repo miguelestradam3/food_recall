@@ -1,7 +1,9 @@
 const API_URL = "https://dailyfoodrecalls.com/api/recalls.json";
+const PAGE_SIZE = 10;
 
 let allRecalls = [];
 let filteredRecalls = [];
+let currentPage = 1;
 
 const elements = {
   loading: document.getElementById("loading"),
@@ -11,6 +13,10 @@ const elements = {
   stats: document.getElementById("stats"),
   visibleCount: document.getElementById("visibleCount"),
   totalCount: document.getElementById("totalCount"),
+  rangeStart: document.getElementById("rangeStart"),
+  rangeEnd: document.getElementById("rangeEnd"),
+  pagination: document.getElementById("pagination"),
+  paginationList: document.getElementById("paginationList"),
   searchInput: document.getElementById("searchInput"),
   classFilter: document.getElementById("classFilter"),
   agencyFilter: document.getElementById("agencyFilter"),
@@ -65,6 +71,7 @@ function applyFilters() {
     return true;
   });
 
+  currentPage = 1;
   renderResults();
 }
 
@@ -73,18 +80,30 @@ function renderResults() {
   elements.error.classList.add("hidden");
   elements.stats.classList.remove("hidden");
   elements.visibleCount.textContent = filteredRecalls.length;
+  const pageCount = Math.ceil(filteredRecalls.length / PAGE_SIZE);
+  currentPage = Math.min(currentPage, Math.max(pageCount, 1));
 
   if (filteredRecalls.length === 0) {
     elements.results.innerHTML = "";
     elements.empty.classList.remove("hidden");
+    elements.pagination.classList.add("hidden");
+    elements.rangeStart.textContent = "0";
+    elements.rangeEnd.textContent = "0";
     return;
   }
 
   elements.empty.classList.add("hidden");
+  const startIndex = (currentPage - 1) * PAGE_SIZE;
+  const endIndex = Math.min(startIndex + PAGE_SIZE, filteredRecalls.length);
+  elements.rangeStart.textContent = startIndex + 1;
+  elements.rangeEnd.textContent = endIndex;
 
   elements.results.innerHTML = filteredRecalls
-    .map((recall, index) => createCard(recall, index))
+    .slice(startIndex, endIndex)
+    .map((recall) => createCard(recall))
     .join("");
+
+  renderPagination(pageCount);
 
   // Attach expand listeners
   document.querySelectorAll("[data-expand]").forEach((btn) => {
@@ -98,7 +117,50 @@ function renderResults() {
   });
 }
 
-function createCard(recall, index) {
+function renderPagination(pageCount) {
+  if (pageCount <= 1) {
+    elements.pagination.classList.add("hidden");
+    elements.paginationList.innerHTML = "";
+    return;
+  }
+
+  elements.pagination.classList.remove("hidden");
+  const pageWindow = 5;
+  const firstPage = Math.max(
+    1,
+    Math.min(currentPage - Math.floor(pageWindow / 2), pageCount - pageWindow + 1)
+  );
+  const lastPage = Math.min(pageCount, firstPage + pageWindow - 1);
+  const pageItems = [];
+
+  pageItems.push(createPageItem("Previous", currentPage - 1, currentPage === 1));
+  for (let page = firstPage; page <= lastPage; page += 1) {
+    pageItems.push(createPageItem(String(page), page, false, page === currentPage));
+  }
+  pageItems.push(createPageItem("Next", currentPage + 1, currentPage === pageCount));
+
+  elements.paginationList.innerHTML = pageItems.join("");
+  elements.paginationList.querySelectorAll("[data-page]").forEach((button) => {
+    button.addEventListener("click", () => {
+      currentPage = Number(button.dataset.page);
+      renderResults();
+      elements.pagination.focus();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+}
+
+function createPageItem(label, page, disabled, active = false) {
+  const stateClass = `${disabled ? " disabled" : ""}${active ? " active" : ""}`;
+  const ariaCurrent = active ? ' aria-current="page"' : "";
+  const disabledAttribute = disabled ? ' aria-disabled="true" tabindex="-1" disabled' : "";
+
+  return `<li class="page-item${stateClass}">
+    <button class="page-link" type="button" data-page="${page}"${ariaCurrent}${disabledAttribute}>${label}</button>
+  </li>`;
+}
+
+function createCard(recall) {
   const classLabel = recall.class ? `Class ${recall.class}` : "Unknown";
   const classBadge = recall.class
     ? `<span class="badge badge-class-${recall.class}">${classLabel}</span>`
@@ -182,6 +244,7 @@ function showLoading() {
   elements.results.innerHTML = "";
   elements.empty.classList.add("hidden");
   elements.stats.classList.add("hidden");
+  elements.pagination.classList.add("hidden");
 }
 
 function showError() {
@@ -190,6 +253,7 @@ function showError() {
   elements.results.innerHTML = "";
   elements.empty.classList.add("hidden");
   elements.stats.classList.add("hidden");
+  elements.pagination.classList.add("hidden");
 }
 
 // Event listeners
