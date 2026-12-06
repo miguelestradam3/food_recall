@@ -5,10 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Food Recall Explorer</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
 <body>
-  <header class="header">
+  <nav class="site-nav" aria-label="Main navigation">
+    <div class="container nav-inner">
+      <a class="nav-brand" href="#top">The Daily Table</a>
+      <div class="nav-links">
+        <a href="#recalls">Explore recalls</a>
+        <a href="#about">About</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="header" id="top">
     <div class="container hero">
       <div class="hero-copy">
         <p class="eyebrow"><span class="eyebrow-dot"></span> THE DAILY TABLE · PUBLIC HEALTH WATCH</p>
@@ -41,7 +51,43 @@
     </div>
   </header>
 
-  <main class="container">
+  <section class="hazard-section" aria-labelledby="hazard-title">
+    <div class="container hazard-inner">
+      <div class="hazard-intro">
+        <p class="section-kicker">A LITTLE AWARENESS GOES A LONG WAY</p>
+        <h2 id="hazard-title">Why pay attention to food hazards?</h2>
+        <p>A recall can point to a risk you can’t spot by looking at the package. Checking the details helps you identify the affected product and follow the right instructions.</p>
+      </div>
+
+      <div class="hazard-grid">
+        <article class="hazard-card">
+          <span class="hazard-icon hazard-icon-germ" aria-hidden="true">✳</span>
+          <div>
+            <h3>Germs</h3>
+            <p>Bacteria and other disease-causing microbes can contaminate food and cause illness.</p>
+          </div>
+        </article>
+        <article class="hazard-card">
+          <span class="hazard-icon hazard-icon-allergen" aria-hidden="true">!</span>
+          <div>
+            <h3>Undeclared allergens</h3>
+            <p>A missing ingredient warning can put people with food allergies at risk of a serious reaction.</p>
+          </div>
+        </article>
+        <article class="hazard-card">
+          <span class="hazard-icon hazard-icon-object" aria-hidden="true">◇</span>
+          <div>
+            <h3>Foreign objects</h3>
+            <p>Unexpected materials, such as glass or metal fragments, can cause injury.</p>
+          </div>
+        </article>
+      </div>
+
+      <p class="hazard-guidance">Compare the brand, package, and lot codes, then follow the instructions in the official notice. <a href="https://www.fda.gov/food/buy-store-serve-safe-food/food-recalls-what-you-need-know" target="_blank" rel="noopener noreferrer">Read the FDA’s recall guidance</a> or <a href="https://www.fsis.usda.gov/recalls" target="_blank" rel="noopener noreferrer">check USDA recalls</a>.</p>
+    </div>
+  </section>
+
+  <main class="container" id="recalls">
     <div class="section-intro">
       <div>
         <p class="section-kicker">THE RECALL BOARD</p>
@@ -109,8 +155,14 @@
     </div>
   </main>
 
-  <footer class="footer">
+  <footer class="footer" id="about">
     <div class="container">
+      <p class="official-links">
+        Official sources:
+        <a href="https://www.fda.gov/" target="_blank" rel="noopener noreferrer">FDA</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://www.usda.gov/" target="_blank" rel="noopener noreferrer">USDA</a>
+      </p>
       <p>
         Data from <a href="https://dailyfoodrecalls.com" target="_blank" rel="noopener">Daily Food Recalls</a>, 
         licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.
@@ -122,6 +174,6 @@
     </div>
   </footer>
 
-  <script src="app.js"></script>
+  <script src="assets/js/app.js"></script>
 </body>
 </html>

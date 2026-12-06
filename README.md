@@ -11,6 +11,7 @@ A small, responsive web app for exploring current U.S. food recall notices from 
 - Copy a personalized link for an individual recall from its card; opening it jumps to and highlights that recall.
 - Expand a recall card to see additional details, including allergens, lot codes, and recommended actions when provided.
 - Open the linked official notice for more information.
+- Learn why common food hazards matter and find official FDA and USDA guidance.
 - Responsive layout with loading, error, and no-results states.
 
 ## Run locally
