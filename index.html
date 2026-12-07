@@ -8,6 +8,32 @@
   <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
 <body>
+  <div id="pageLoader" class="page-loader" role="status" aria-live="polite" aria-label="Loading The Daily Table">
+    <div class="loader-content">
+      <svg class="loader-burger" viewBox="0 0 240 190" role="img" aria-label="A burger">
+        <ellipse cx="120" cy="169" rx="79" ry="10" fill="#3b271c" opacity=".12" />
+        <path d="M46 135h148l-9 23c-2 6-8 9-15 9H70c-7 0-13-3-15-9l-9-23Z" fill="#d98732" />
+        <path d="M49 137h142" stroke="#f4b34f" stroke-width="5" stroke-linecap="round" />
+        <path d="m54 128 16-9 17 8 17-9 18 9 18-9 17 9 17-9 15 10-4 12H57l-3-12Z" fill="#4e8b43" />
+        <path d="M52 124c4-8 10-10 18-5 5-8 12-8 18-2 6-8 13-7 18-1 7-8 15-7 20 0 7-7 14-7 20 0 7-6 14-5 19 2 7-5 14-2 18 6l-4 9H56l-4-9Z" fill="#77aa4d" />
+        <path d="M53 119c5-7 12-8 20-3l13-4 14 5 18-4 17 5 16-5 19 5 14-4 13 7-3 8H56l-3-10Z" fill="#f5c84b" />
+        <path d="M55 111c7-4 13-3 20 0l12-3 17 3 15-3 17 3 16-3 16 4 14-2 13 5-3 8H56l-1-12Z" fill="#693a25" />
+        <path d="M48 103c0-32 28-56 72-56s72 24 72 56c0 7-5 11-12 11H60c-7 0-12-4-12-11Z" fill="#e9a448" />
+        <path d="M50 99c2-29 29-49 70-49s68 20 70 49c-17-7-30 4-44 0-16-5-26 5-41 1-16-4-28 5-43 0-4-1-8-1-12-1Z" fill="#f7c96d" />
+        <g fill="#fff0c4" transform="rotate(-16 120 78)">
+          <ellipse cx="92" cy="76" rx="3" ry="5" /><ellipse cx="113" cy="66" rx="3" ry="5" />
+          <ellipse cx="135" cy="79" rx="3" ry="5" /><ellipse cx="157" cy="68" rx="3" ry="5" />
+          <ellipse cx="75" cy="91" rx="3" ry="5" /><ellipse cx="121" cy="91" rx="3" ry="5" />
+          <ellipse cx="146" cy="96" rx="3" ry="5" />
+        </g>
+        <path d="M79 44c7-6 13-8 20-8m42-2c8 1 14 4 19 9" fill="none" stroke="#ffe2a1" stroke-width="4" stroke-linecap="round" opacity=".8" />
+      </svg>
+      <p class="loader-title">The Daily Table</p>
+      <p class="loader-caption">Serving up the latest food recalls…</p>
+      <span class="loader-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    </div>
+  </div>
+
   <nav class="site-nav" aria-label="Main navigation">
     <div class="container nav-inner">
       <a class="nav-brand" href="#top">The Daily Table</a>
@@ -173,6 +199,12 @@
       </p>
     </div>
   </footer>
+
+  <a class="back-to-top" href="#top" aria-label="Back to top" title="Back to top">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="m6 14 6-6 6 6" />
+    </svg>
+  </a>
 
   <script src="assets/js/app.js"></script>
 </body>

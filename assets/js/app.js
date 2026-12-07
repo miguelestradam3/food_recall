@@ -7,6 +7,8 @@ const initialUrlState = getUrlState();
 let currentPage = initialUrlState.page;
 
 const elements = {
+  pageLoader: document.getElementById("pageLoader"),
+  backToTop: document.querySelector(".back-to-top"),
   loading: document.getElementById("loading"),
   error: document.getElementById("error"),
   results: document.getElementById("results"),
@@ -35,6 +37,7 @@ async function fetchRecalls() {
     const res = await fetch(API_URL);
     if (!res.ok) throw new Error("Network response was not ok");
     const data = await res.json();
+    hidePageLoader();
     allRecalls = data.recalls || [];
     elements.totalCount.textContent = allRecalls.length;
     applyFilters({ resetPage: false, updateHistory: false });
@@ -373,12 +376,17 @@ function showLoading() {
 }
 
 function showError() {
+  hidePageLoader();
   elements.loading.classList.add("hidden");
   elements.error.classList.remove("hidden");
   elements.results.innerHTML = "";
   elements.empty.classList.add("hidden");
   elements.stats.classList.add("hidden");
   elements.pagination.classList.add("hidden");
+}
+
+function hidePageLoader() {
+  elements.pageLoader.classList.add("is-hidden");
 }
 
 // Event listeners
@@ -395,6 +403,9 @@ elements.clearFilters.addEventListener("click", () => {
 
 elements.retryBtn.addEventListener("click", fetchRecalls);
 window.addEventListener("popstate", restoreFromUrl);
+window.addEventListener("scroll", () => {
+  elements.backToTop.classList.toggle("is-visible", window.scrollY > 300);
+}, { passive: true });
 
 function debounce(fn, delay) {
   let timer;
